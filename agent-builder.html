@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio — Build your AI agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F7FB; --surface:#FFFFFF; --surface-2:#FBFBFE;
+  --ink:#14152B; --ink-soft:#3A3C5A; --muted:#6B6E8C; --faint:#9A9DB8;
+  --line:#E7E8F2; --line-strong:#D8DAEA;
+  --primary:#3D5AFE; --primary-ink:#2A41D8; --primary-soft:#ECEFFF;
+  --green:#12A05F; --green-ink:#0C7C49; --green-soft:#E3F6EC;
+  --magic-1:#7A5CFF; --magic-2:#4361FF; --magic-soft:#F0ECFF;
+  --warn:#E0A317;
+  --shadow-sm:0 1px 2px rgba(20,21,43,.05);
+  --shadow-md:0 1px 2px rgba(20,21,43,.04), 0 10px 28px rgba(28,30,72,.07);
+  --shadow-lg:0 2px 6px rgba(20,21,43,.06), 0 24px 60px rgba(28,30,72,.14);
+  --r-lg:18px; --r-md:14px; --r-sm:10px;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  --body:"Inter", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--body); background:var(--bg); color:var(--ink);
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+  min-height:100vh;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+input,textarea,select{font-family:inherit; color:var(--ink)}
+:focus-visible{outline:2.5px solid var(--primary); outline-offset:2px; border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 28px; background:rgba(246,247,251,.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30;
+}
+.brand{display:flex; align-items:center; gap:11px; font-family:var(--display); font-weight:700; font-size:18px; letter-spacing:-.01em}
+.brand .glyph{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--magic-1),var(--magic-2));
+  display:grid;place-items:center; box-shadow:0 4px 12px rgba(67,97,255,.35);
+}
+.brand .glyph svg{width:18px;height:18px}
+.brand small{font-family:var(--body); font-weight:500; font-size:12px; color:var(--muted); margin-left:2px; letter-spacing:0}
+.topbar-right{display:flex; align-items:center; gap:18px}
+.nav-link{font-size:14px; font-weight:500; color:var(--ink-soft); padding:7px 12px; border-radius:9px; transition:background .15s}
+.nav-link:hover{background:#EEF0F8}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,#FFB877,#F76C8E);
+  color:#fff; font-weight:700; font-size:14px; display:grid; place-items:center;
+  box-shadow:var(--shadow-sm); border:2px solid #fff;
+}
+
+/* ---------- screen system ---------- */
+.screen{display:none}
+.screen.active{display:block; animation:fade .35s ease both}
+@keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+
+/* ---------- HOME (screen 1) ---------- */
+.home{max-width:1040px; margin:0 auto; padding:54px 28px 80px}
+.home-head{text-align:center; margin-bottom:34px}
+.home-head h1{
+  font-family:var(--display); font-weight:800; letter-spacing:-.025em;
+  font-size:clamp(30px,5vw,46px); margin:0 0 10px; line-height:1.04;
+}
+.home-head p{margin:0; color:var(--muted); font-size:17px}
+
+/* composer / generate hero */
+.composer-wrap{position:relative; margin:0 auto 12px; max-width:760px}
+.composer{
+  position:relative; background:var(--surface); border-radius:22px;
+  box-shadow:var(--shadow-lg); padding:5px;
+}
+.composer::before{
+  content:""; position:absolute; inset:-1.5px; border-radius:23px; z-index:-1;
+  background:linear-gradient(120deg,var(--magic-1),var(--magic-2),#36C5FF,var(--magic-1));
+  background-size:300% 300%; opacity:.55; filter:blur(.5px);
+  transition:opacity .3s; animation:rotateGrad 7s linear infinite;
+}
+.composer:focus-within::before{opacity:1; animation-duration:3.5s}
+@keyframes rotateGrad{to{background-position:300% 50%}}
+.composer-inner{background:var(--surface); border-radius:18px; padding:18px 18px 14px}
+.composer-eyebrow{
+  display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600;
+  color:var(--magic-2); background:var(--magic-soft); padding:5px 11px; border-radius:999px; margin-bottom:12px;
+}
+.composer textarea{
+  width:100%; border:none; resize:none; background:transparent; outline:none;
+  font-size:16.5px; line-height:1.55; min-height:88px; padding:0;
+}
+.composer textarea::placeholder{color:var(--faint)}
+.composer-bar{display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding-top:12px; border-top:1px solid var(--line)}
+.composer-hint{font-size:12.5px; color:var(--faint)}
+.btn-generate{
+  display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:14.5px;
+  color:#fff; padding:11px 20px; border-radius:12px;
+  background:linear-gradient(135deg,var(--magic-1),var(--magic-2));
+  box-shadow:0 6px 18px rgba(78,84,255,.36); transition:transform .15s, box-shadow .2s, filter .2s;
+}
+.btn-generate:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(78,84,255,.42)}
+.btn-generate:active{transform:translateY(0)}
+.btn-generate:disabled{filter:grayscale(.4) opacity(.6); cursor:default; box-shadow:none}
+.chips{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:16px auto 0; max-width:760px}
+.chip-suggest{
+  font-size:13px; color:var(--ink-soft); background:#fff; border:1px solid var(--line);
+  padding:7px 13px; border-radius:999px; transition:border-color .15s, transform .12s, background .15s;
+}
+.chip-suggest:hover{border-color:var(--line-strong); background:#fff; transform:translateY(-1px)}
+
+.divider{display:flex; align-items:center; gap:16px; max-width:760px; margin:42px auto 26px; color:var(--faint); font-size:13px; font-weight:500}
+.divider::before,.divider::after{content:""; flex:1; height:1px; background:var(--line)}
+
+/* template cards */
+.template-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:980px; margin:0 auto}
+.tcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:26px 22px 22px; display:flex; flex-direction:column; gap:14px;
+  box-shadow:var(--shadow-sm); transition:transform .18s, box-shadow .25s, border-color .2s;
+}
+.tcard:hover{transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:var(--line-strong)}
+.tcard .ticon{
+  width:50px;height:50px;border-radius:13px; display:grid; place-items:center;
+}
+.tcard .ticon svg{width:25px;height:25px}
+.tcard h3{font-family:var(--display); font-weight:700; font-size:19px; margin:0; letter-spacing:-.01em}
+.tcard p{margin:0; color:var(--muted); font-size:14px; line-height:1.55; flex:1}
+.btn-use{
+  margin-top:6px; font-weight:600; font-size:14px; color:var(--ink);
+  background:#fff; border:1px solid var(--line-strong); padding:10px 14px; border-radius:11px;
+  display:flex; align-items:center; justify-content:center; gap:7px; transition:background .15s, border-color .15s, color .15s;
+}
+.btn-use:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
+.btn-use svg{width:15px;height:15px; transition:transform .2s}
+.btn-use:hover svg{transform:translateX(3px)}
+.t-sales .ticon{background:#EAF2FF; color:#2D6BFF}
+.t-hiring .ticon{background:#EFE9FF; color:#7A53E8}
+.t-support .ticon{background:#E5F7F0; color:#0E9B66}
+.scratch-row{text-align:center; margin-top:30px}
+.btn-scratch{font-size:14px; font-weight:500; color:var(--ink-soft); padding:9px 15px; border-radius:10px; display:inline-flex; align-items:center; gap:8px; transition:background .15s}
+.btn-scratch:hover{background:#EEF0F8}
+.btn-scratch svg{width:15px;height:15px; color:var(--muted)}
+
+/* ---------- BUILDER (screens 2-4) ---------- */
+.builder{display:grid; grid-template-columns:30% 70%; min-height:calc(100vh - 69px)}
+.rail{
+  background:var(--surface); border-right:1px solid var(--line); padding:34px 30px;
+  display:flex; flex-direction:column;
+}
+.rail-kicker{font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); margin-bottom:6px}
+.rail h2{font-family:var(--display); font-weight:700; font-size:21px; margin:0 0 30px; letter-spacing:-.01em}
+.steps{list-style:none; margin:0; padding:0; position:relative}
+.step{display:flex; gap:14px; padding-bottom:30px; position:relative; cursor:default}
+.step:last-child{padding-bottom:0}
+.step .node{
+  width:30px;height:30px;border-radius:50%; flex:none; display:grid; place-items:center;
+  background:#EEF0F8; color:var(--faint); font-weight:600; font-size:13px; z-index:2;
+  border:2px solid var(--surface); transition:.2s;
+}
+.step::after{content:""; position:absolute; left:14px; top:30px; bottom:6px; width:2px; background:var(--line); z-index:1}
+.step:last-child::after{display:none}
+.step .step-body{padding-top:4px}
+.step .step-title{font-weight:600; font-size:15px; color:var(--ink); transition:color .2s}
+.step .step-sub{font-size:12.5px; color:var(--faint); margin-top:2px}
+/* states */
+.step.upcoming .step-title{color:var(--faint)}
+.step.done .node{background:var(--green); color:#fff; border-color:var(--green-soft)}
+.step.done::after{background:linear-gradient(var(--green),var(--line))}
+.step.active{cursor:pointer}
+.step.active .node{
+  background:linear-gradient(135deg,var(--magic-1),var(--magic-2)); color:#fff;
+  box-shadow:0 0 0 4px rgba(78,84,255,.18);
+  animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(78,84,255,.16)} 50%{box-shadow:0 0 0 7px rgba(78,84,255,.05)}}
+.step.done.active .node{animation:none}
+.step.clickable{cursor:pointer}
+.step.clickable:hover .step-title{color:var(--primary-ink)}
+.rail-foot{margin-top:auto; padding-top:24px}
+.agent-tag{
+  display:flex; align-items:center; gap:10px; background:var(--surface-2); border:1px solid var(--line);
+  padding:12px 14px; border-radius:12px;
+}
+.agent-tag .dot{width:34px;height:34px;border-radius:9px; flex:none; display:grid; place-items:center; background:var(--primary-soft); color:var(--primary)}
+.agent-tag .dot svg{width:17px;height:17px}
+.agent-tag b{font-size:13.5px; display:block}
+.agent-tag span{font-size:12px; color:var(--muted)}
+
+/* content panel */
+.panel{display:flex; flex-direction:column; min-height:calc(100vh - 69px)}
+.panel-scroll{flex:1; overflow-y:auto; padding:40px clamp(24px,5vw,56px)}
+.view{display:none}
+.view.active{display:block; animation:fade .3s ease both}
+.view-head h2{font-family:var(--display); font-weight:700; font-size:25px; margin:0 0 7px; letter-spacing:-.015em}
+.view-head p{margin:0 0 28px; color:var(--muted); font-size:15px; max-width:62ch}
+
+/* workflow builder */
+.wf-toolbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; gap:12px; flex-wrap:wrap}
+.wf-readout{font-size:13px; color:var(--muted)}
+.wf-readout b{color:var(--ink); font-weight:600}
+.wf-list{position:relative; padding-left:2px}
+.wf-block{
+  display:flex; gap:14px; align-items:flex-start; position:relative; padding-bottom:14px;
+}
+.wf-block::after{content:""; position:absolute; left:17px; top:38px; bottom:-2px; width:2px; background:var(--line)}
+.wf-block:last-child::after{display:none}
+.wf-marker{
+  width:36px;height:36px;border-radius:10px; flex:none; display:grid; place-items:center; z-index:2;
+  font-size:11px; font-weight:700; background:#fff; border:1.5px solid var(--line-strong); color:var(--muted);
+}
+.wf-block[data-kind="trigger"] .wf-marker{background:var(--ink); border-color:var(--ink); color:#fff}
+.wf-block[data-kind="rule"] .wf-marker{background:#FFF6E6; border-color:#F2D58A; color:#B5820C}
+.wf-block[data-kind="step"] .wf-marker{background:var(--primary-soft); border-color:#C7D2FF; color:var(--primary-ink)}
+.wf-card{
+  flex:1; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+  box-shadow:var(--shadow-sm); padding:12px 12px 12px 14px; display:flex; align-items:center; gap:10px;
+  transition:border-color .15s, box-shadow .2s;
+}
+.wf-card:focus-within{border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft)}
+.wf-kind{
+  font-size:11px; font-weight:600; letter-spacing:.03em; text-transform:uppercase;
+  border:none; background:transparent; color:var(--muted); padding:4px 6px; border-radius:7px; cursor:pointer;
+}
+.wf-block[data-kind="trigger"] .wf-kind{color:var(--ink)}
+.wf-input{flex:1; border:none; background:transparent; font-size:14.5px; outline:none; padding:6px 4px}
+.wf-input::placeholder{color:var(--faint)}
+.wf-actions{display:flex; gap:2px; align-items:center}
+.icon-btn{width:30px;height:30px;border-radius:8px; display:grid; place-items:center; color:var(--faint); transition:background .12s, color .12s}
+.icon-btn:hover{background:#EEF0F8; color:var(--ink-soft)}
+.icon-btn:disabled{opacity:.3; cursor:default; background:none}
+.icon-btn svg{width:16px;height:16px}
+.wf-add{
+  display:inline-flex; align-items:center; gap:8px; margin-top:6px; margin-left:50px;
+  font-size:14px; font-weight:600; color:var(--primary-ink); padding:9px 14px; border-radius:10px;
+  border:1.5px dashed #C7D2FF; background:var(--primary-soft); transition:background .15s, border-color .15s;
+}
+.wf-add:hover{background:#E2E8FF; border-color:#AEBCFF}
+.wf-add svg{width:15px;height:15px}
+
+/* prompt editor */
+.field{margin-bottom:22px}
+.field label{display:block; font-size:14px; font-weight:600; margin-bottom:8px}
+.field .opt{color:var(--faint); font-weight:500}
+.field-help{font-size:13px; color:var(--muted); margin:0 0 10px}
+.textarea-lg{
+  width:100%; min-height:200px; resize:vertical; background:var(--surface);
+  border:1px solid var(--line-strong); border-radius:var(--r-md); padding:16px 18px;
+  font-size:15px; line-height:1.6; outline:none; transition:border-color .15s, box-shadow .2s;
+}
+.textarea-lg:focus{border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft)}
+.textarea-lg::placeholder{color:var(--faint)}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.input-std,.textarea-sm{
+  width:100%; background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r-sm);
+  padding:12px 14px; font-size:14.5px; outline:none; transition:border-color .15s, box-shadow .2s;
+}
+.textarea-sm{min-height:90px; resize:vertical; line-height:1.55}
+.input-std:focus,.textarea-sm:focus{border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft)}
+
+/* test chat */
+.chat-window{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-lg);
+  overflow:hidden; box-shadow:var(--shadow-sm);
+}
+.chat-top{display:flex; align-items:center; gap:11px; padding:14px 18px; background:var(--surface); border-bottom:1px solid var(--line)}
+.chat-top .av{width:32px;height:32px;border-radius:9px; display:grid;place-items:center; background:var(--primary-soft); color:var(--primary)}
+.chat-top .av svg{width:16px;height:16px}
+.chat-top b{font-size:14px}
+.chat-top .live{margin-left:auto; font-size:12px; color:var(--green-ink); display:flex; align-items:center; gap:6px; font-weight:600}
+.chat-top .live i{width:7px;height:7px;border-radius:50%; background:var(--green); display:block}
+.chat-body{padding:22px 20px; display:flex; flex-direction:column; gap:14px; min-height:280px; max-height:48vh; overflow-y:auto}
+.msg{max-width:78%; padding:11px 15px; border-radius:16px; font-size:14.5px; line-height:1.5; animation:msgIn .35s ease both}
+@keyframes msgIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.msg.user{align-self:flex-end; background:var(--primary); color:#fff; border-bottom-right-radius:5px}
+.msg.agent{align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:5px}
+.msg.agent .who{font-size:11px; font-weight:600; color:var(--muted); margin-bottom:3px}
+.typing{align-self:flex-start; display:flex; gap:4px; padding:14px 16px; background:#fff; border:1px solid var(--line); border-radius:16px; border-bottom-left-radius:5px}
+.typing i{width:7px;height:7px;border-radius:50%; background:var(--faint); animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.chat-foot{display:flex; gap:10px; padding:14px 16px; border-top:1px solid var(--line); background:var(--surface); align-items:center}
+.chat-foot .fake-input{flex:1; background:#F1F2F8; border:1px solid var(--line); border-radius:11px; padding:11px 14px; color:var(--faint); font-size:14px}
+.btn-runtest{display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:14px; color:var(--primary-ink); background:var(--primary-soft); padding:11px 16px; border-radius:11px; transition:background .15s}
+.btn-runtest:hover{background:#E2E8FF}
+.btn-runtest svg{width:15px;height:15px}
+
+/* deploy */
+.deploy-section{margin-bottom:30px}
+.deploy-section h3{font-size:15px; font-weight:600; margin:0 0 4px}
+.deploy-section .sub{font-size:13.5px; color:var(--muted); margin:0 0 16px}
+.channels{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.channel{
+  display:flex; align-items:center; gap:13px; padding:15px 16px; border:1px solid var(--line);
+  border-radius:var(--r-md); background:var(--surface); transition:border-color .18s, box-shadow .2s;
+}
+.channel.on{border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft)}
+.channel .cic{width:38px;height:38px;border-radius:10px; flex:none; display:grid; place-items:center}
+.channel .cic svg{width:20px;height:20px}
+.channel .cinfo{flex:1}
+.channel .cinfo b{font-size:14px; display:block}
+.channel .cinfo span{font-size:12.5px; color:var(--muted)}
+.toggle{width:44px;height:25px;border-radius:999px; background:var(--line-strong); position:relative; flex:none; transition:background .2s}
+.toggle::after{content:""; position:absolute; top:3px; left:3px; width:19px;height:19px;border-radius:50%; background:#fff; box-shadow:var(--shadow-sm); transition:transform .2s}
+.toggle.on{background:var(--green)}
+.toggle.on::after{transform:translateX(19px)}
+.c-wa{background:#E4F7EC; color:#1FA855}.c-fb{background:#E8F0FF; color:#1877F2}
+.c-web{background:#F0ECFF; color:#7A53E8}.c-tg{background:#E6F4FD; color:#26A5E4}
+.select-std{
+  width:100%; max-width:420px; background:var(--surface); border:1px solid var(--line-strong);
+  border-radius:var(--r-sm); padding:12px 14px; font-size:14.5px; outline:none; cursor:pointer;
+  appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%236B6E8C' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center;
+}
+.select-std:focus{border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft)}
+
+/* bottom action bar */
+.actionbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:16px clamp(24px,5vw,56px); border-top:1px solid var(--line); background:var(--surface);
+  position:sticky; bottom:0;
+}
+.btn{font-weight:600; font-size:14.5px; padding:12px 22px; border-radius:12px; display:inline-flex; align-items:center; gap:8px; transition:transform .12s, box-shadow .2s, background .15s, opacity .2s}
+.btn svg{width:16px;height:16px}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{color:var(--ink-soft); background:#F1F2F8}
+.btn-ghost:hover{background:#E8EAF3}
+.btn-blue{color:#fff; background:var(--primary); box-shadow:0 6px 16px rgba(61,90,254,.3)}
+.btn-blue:hover{background:var(--primary-ink); box-shadow:0 9px 22px rgba(61,90,254,.36)}
+.btn-green{color:#fff; background:var(--green); box-shadow:0 6px 16px rgba(18,160,95,.3)}
+.btn-green:hover{background:var(--green-ink); box-shadow:0 9px 22px rgba(18,160,95,.36)}
+.btn-green.big{font-size:15.5px; padding:15px 30px}
+
+/* generating overlay */
+.gen-overlay{position:fixed; inset:0; z-index:60; background:rgba(246,247,251,.86); backdrop-filter:blur(6px); display:none; place-items:center}
+.gen-overlay.show{display:grid}
+.gen-card{text-align:center}
+.gen-ring{
+  width:74px;height:74px;border-radius:50%; margin:0 auto 22px;
+  background:conic-gradient(from 0deg,var(--magic-1),var(--magic-2),#36C5FF,var(--magic-1));
+  -webkit-mask:radial-gradient(farthest-side,transparent 60%,#000 61%);
+          mask:radial-gradient(farthest-side,transparent 60%,#000 61%);
+  animation:spin .9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-card b{font-family:var(--display); font-size:19px; display:block; margin-bottom:5px}
+.gen-card span{color:var(--muted); font-size:14px}
+
+/* success modal */
+.modal-bg{position:fixed; inset:0; z-index:70; background:rgba(20,21,43,.5); backdrop-filter:blur(3px); display:none; place-items:center; padding:24px; animation:fade .25s ease both}
+.modal-bg.show{display:grid}
+.modal{
+  background:var(--surface); border-radius:22px; box-shadow:var(--shadow-lg); width:min(520px,100%);
+  padding:34px 32px; text-align:center; animation:pop .35s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes pop{from{opacity:0; transform:scale(.94) translateY(10px)} to{opacity:1; transform:none}}
+.modal .burst{width:64px;height:64px;border-radius:50%; margin:0 auto 18px; background:var(--green-soft); display:grid; place-items:center; color:var(--green); animation:popIn .5s .1s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes popIn{from{transform:scale(0)} to{transform:scale(1)}}
+.modal .burst svg{width:32px;height:32px}
+.modal h2{font-family:var(--display); font-size:24px; margin:0 0 8px; letter-spacing:-.01em}
+.modal p{color:var(--muted); font-size:14.5px; margin:0 0 24px}
+.copy-row{display:flex; gap:8px; margin-bottom:12px; text-align:left}
+.copy-field{flex:1; background:var(--surface-2); border:1px solid var(--line); border-radius:11px; padding:11px 14px; font-family:var(--mono); font-size:12.5px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.btn-copy{flex:none; padding:0 16px; border-radius:11px; background:var(--ink); color:#fff; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:7px; transition:background .15s}
+.btn-copy:hover{background:#000}
+.btn-copy.copied{background:var(--green)}
+.btn-copy svg{width:14px;height:14px}
+.copy-label{font-size:12px; font-weight:600; color:var(--faint); text-transform:uppercase; letter-spacing:.05em; text-align:left; margin:18px 0 8px}
+.modal-foot{margin-top:26px; display:flex; gap:10px; justify-content:center}
+.btn-done{padding:12px 26px; border-radius:12px; background:var(--primary); color:#fff; font-weight:600; font-size:14.5px}
+.btn-link{padding:12px 18px; color:var(--ink-soft); font-weight:600; font-size:14.5px}
+
+/* responsive */
+@media (max-width:860px){
+  .template-grid{grid-template-columns:1fr; max-width:480px}
+  .builder{grid-template-columns:1fr}
+  .rail{border-right:none; border-bottom:1px solid var(--line); padding:22px 22px}
+  .rail h2{margin-bottom:18px}
+  .steps{display:flex; gap:0; overflow-x:auto; padding-bottom:4px}
+  .step{flex-direction:column; align-items:flex-start; padding-bottom:0; padding-right:14px; min-width:118px}
+  .step::after{left:30px; right:-6px; top:14px; bottom:auto; width:auto; height:2px}
+  .step:last-child::after{display:none}
+  .step .step-sub{display:none}
+  .rail-foot{display:none}
+  .two-col{grid-template-columns:1fr}
+  .channels{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="glyph" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.6 9 14 11.5 12.5 16 11 11.5 6 9l4.1-1.4z"/><path d="M19 14l.7 1.8L21.5 16.5 19.7 17.4 19 19.2 18.3 17.4 16.5 16.5 18.3 15.8z"/></svg>
+    </span>
+    Agent Studio
+  </div>
+  <div class="topbar-right">
+    <a href="#" class="nav-link" onclick="return false">My Agents</a>
+    <div class="avatar" title="Account">MV</div>
+  </div>
+</header>
+
+<!-- ============ SCREEN 1 : HOME ============ -->
+<main id="screen-home" class="screen active">
+  <div class="home">
+    <div class="home-head">
+      <h1>Create your AI agent</h1>
+      <p>Describe what you need, or start from a ready-made template.</p>
+    </div>
+
+    <!-- GENERATE composer (above the template cards) -->
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="composer-inner">
+          <span class="composer-eyebrow" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.6 4.4L18 8l-4.4 1.6L12 14l-1.6-4.4L6 8l4.4-1.6z"/></svg>
+            Build with AI
+          </span>
+          <label class="sr" for="genPrompt">Describe your agent</label>
+          <textarea id="genPrompt" placeholder="Describe your agent in plain words — for example: &quot;Reply to property enquiries on WhatsApp, ask for budget and area, and book a viewing for qualified buyers.&quot;" oninput="onGenInput()"></textarea>
+          <div class="composer-bar">
+            <span class="composer-hint">We'll turn this into an editable workflow you can refine.</span>
+            <button class="btn-generate" id="genBtn" onclick="generateAgent()" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Generate agent
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip-suggest" onclick="useExample(this)">Qualify real-estate leads and book viewings</button>
+      <button class="chip-suggest" onclick="useExample(this)">Screen job applicants and schedule interviews</button>
+      <button class="chip-suggest" onclick="useExample(this)">Answer customer FAQs and raise tickets</button>
+    </div>
+
+    <div class="divider">or start from a template</div>
+
+    <div class="template-grid">
+      <article class="tcard t-sales">
+        <div class="ticon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-3.5 1.5a1.5 1.5 0 01-1.9-.8l-2.4-5a1.5 1.5 0 01.6-1.9l3-1.8 4 1 3-1.5 3.5 1 3 4.5-2.5 2-2.5-1.5-2 2-2.3-.6"/><path d="M11 17l2 2.5a1.4 1.4 0 002.3-.2"/></svg></div>
+        <h3>Sales Agent</h3>
+        <p>Qualify leads, schedule meetings, send follow-ups.</p>
+        <button class="btn-use" onclick="useTemplate('sales')">Use template
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </article>
+
+      <article class="tcard t-hiring">
+        <div class="ticon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18"/></svg></div>
+        <h3>Hiring Agent</h3>
+        <p>Screen resumes, schedule interviews, send offers.</p>
+        <button class="btn-use" onclick="useTemplate('hiring')">Use template
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </article>
+
+      <article class="tcard t-support">
+        <div class="ticon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="2.5" y="13" width="4" height="6" rx="1.6"/><rect x="17.5" y="13" width="4" height="6" rx="1.6"/><path d="M19.5 19v.5a3 3 0 01-3 3H13"/></svg></div>
+        <h3>Customer Support Agent</h3>
+        <p>Answer FAQs, escalate tickets, collect feedback.</p>
+        <button class="btn-use" onclick="useTemplate('support')">Use template
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </article>
+    </div>
+
+    <div class="scratch-row">
+      <button class="btn-scratch" onclick="useTemplate('scratch')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Start from scratch <span style="color:var(--faint)">— for advanced users</span>
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- ============ SCREEN 2-4 : BUILDER ============ -->
+<main id="screen-builder" class="screen">
+  <div class="builder">
+    <!-- LEFT RAIL -->
+    <aside class="rail">
+      <div class="rail-kicker">Build progress</div>
+      <h2 id="railTitle">Sales Agent</h2>
+      <ol class="steps" id="steps">
+        <li class="step" data-step="workflow"><div class="node">1</div><div class="step-body"><div class="step-title">Workflow</div><div class="step-sub">Map what your agent does</div></div></li>
+        <li class="step" data-step="prompt"><div class="node">2</div><div class="step-body"><div class="step-title">Customize prompt</div><div class="step-sub">Set tone &amp; rules</div></div></li>
+        <li class="step" data-step="test"><div class="node">3</div><div class="step-body"><div class="step-title">Test agent</div><div class="step-sub">Try a sample chat</div></div></li>
+        <li class="step" data-step="deploy"><div class="node">4</div><div class="step-body"><div class="step-title">Deploy</div><div class="step-sub">Go live on your channels</div></div></li>
+      </ol>
+      <div class="rail-foot">
+        <div class="agent-tag">
+          <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.3"/><circle cx="15" cy="13.5" r="1.3"/><path d="M12 8V5M9 3h6"/></svg></span>
+          <div><b id="tagName">My Sales Agent</b><span id="tagType">Sales workflow · Draft</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL -->
+    <section class="panel">
+      <div class="panel-scroll">
+
+        <!-- VIEW: WORKFLOW -->
+        <div class="view" data-view="workflow">
+          <div class="view-head">
+            <h2>Build your agent's workflow</h2>
+            <p>Lay out what happens, step by step, in plain language. Reorder or edit anything — this is the backbone your agent follows in every conversation.</p>
+          </div>
+          <div class="wf-toolbar">
+            <div class="wf-readout"><b id="wfCount">0 steps</b> · starts when <span id="wfTrigger">a lead messages</span></div>
+          </div>
+          <div class="wf-list" id="wfList"></div>
+          <button class="wf-add" onclick="addBlock()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add a step
+          </button>
+        </div>
+
+        <!-- VIEW: PROMPT -->
+        <div class="view" data-view="prompt">
+          <div class="view-head">
+            <h2>Customize your prompt</h2>
+            <p>Describe how you want your agent to work. Be specific about the workflow, tone, and rules.</p>
+          </div>
+          <div class="field">
+            <label for="promptText">Agent behaviour</label>
+            <textarea id="promptText" class="textarea-lg" placeholder="Example: Qualify leads by asking budget, timeline, and property type. If the lead is qualified, schedule a viewing within 24 hours. Send a WhatsApp confirmation. Use a friendly but professional tone."></textarea>
+          </div>
+          <div class="two-col">
+            <div class="field" style="margin-bottom:0">
+              <label for="agentName">Agent name</label>
+              <input id="agentName" class="input-std" value="My Sales Agent" oninput="syncName()">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label for="agentRules">Agent instructions <span class="opt">(optional)</span></label>
+              <textarea id="agentRules" class="textarea-sm" placeholder="Extra rules, e.g. never quote a price below $1,500 · always confirm contact details · escalate angry customers to a human."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: TEST -->
+        <div class="view" data-view="test">
+          <div class="view-head">
+            <h2>Test your agent</h2>
+            <p>Try your agent with a sample conversation before going live. Run it again to see how it handles different openings.</p>
+          </div>
+          <div class="chat-window">
+            <div class="chat-top">
+              <span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><circle cx="9" cy="13.5" r="1.3"/><circle cx="15" cy="13.5" r="1.3"/><path d="M12 8V5M9 3h6"/></svg></span>
+              <b id="chatName">My Sales Agent</b>
+              <span class="live"><i></i> Simulation</span>
+            </div>
+            <div class="chat-body" id="chatBody"></div>
+            <div class="chat-foot">
+              <div class="fake-input">Message input is disabled during simulation</div>
+              <button class="btn-runtest" onclick="runTest()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 018-8 8 8 0 016.9 4M20 4v4h-4"/><path d="M20 12a8 8 0 01-8 8 8 8 0 01-6.9-4M4 20v-4h4"/></svg>
+                Run test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: DEPLOY -->
+        <div class="view" data-view="deploy">
+          <div class="view-head">
+            <h2>Deploy your agent</h2>
+            <p>Choose where customers can reach your agent and who on your team can manage it.</p>
+          </div>
+          <div class="deploy-section">
+            <h3>Integration channels</h3>
+            <p class="sub">Turn on the places your agent should be live.</p>
+            <div class="channels" id="channels">
+              <label class="channel on" data-ch="wa">
+                <span class="cic c-wa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.1 14.9l-.4-.2-2.4.6.6-2.3-.2-.4A8 8 0 0112 4zm-3 4.3c-.2 0-.5 0-.7.4-.3.3-1 1-1 2.3 0 1.4 1 2.7 1.1 2.9.2.2 2 3.1 5 4.2 2.4.9 2.9.7 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.6.1l-.8 1c-.2.2-.3.2-.5.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.5-1.5-1.8-.1-.2 0-.4.1-.5l.4-.5.3-.5v-.5c0-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4z"/></svg></span>
+                <span class="cinfo"><b>WhatsApp</b><span>Most popular for sales &amp; support</span></span>
+                <span class="toggle on" role="switch" aria-checked="true"></span>
+              </label>
+              <label class="channel" data-ch="fb">
+                <span class="cic c-fb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-1.6 19.9v-7H7.8V12h2.6V9.8c0-2.6 1.5-4 3.9-4 1.1 0 2.3.2 2.3.2v2.5h-1.3c-1.3 0-1.7.8-1.7 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0012 2z"/></svg></span>
+                <span class="cinfo"><b>Facebook Messenger</b><span>Reach your Page audience</span></span>
+                <span class="toggle" role="switch" aria-checked="false"></span>
+              </label>
+              <label class="channel" data-ch="web">
+                <span class="cic c-web" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-9-9 9 9 0 019 9z"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>
+                <span class="cinfo"><b>Website Chat</b><span>Embed a widget on your site</span></span>
+                <span class="toggle" role="switch" aria-checked="false"></span>
+              </label>
+              <label class="channel" data-ch="tg">
+                <span class="cic c-tg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.6 6.8l-1.6 7.6c-.1.5-.4.7-.9.4l-2.5-1.8-1.2 1.2c-.1.1-.2.2-.5.2l.2-2.6 4.7-4.3c.2-.2 0-.3-.3-.1L8.4 13l-2.5-.8c-.5-.2-.5-.5.1-.8l9.7-3.7c.4-.2.8.1.6.9z"/></svg></span>
+                <span class="cinfo"><b>Telegram</b><span>Connect a Telegram bot</span></span>
+                <span class="toggle" role="switch" aria-checked="false"></span>
+              </label>
+            </div>
+          </div>
+          <div class="deploy-section">
+            <h3>Access control</h3>
+            <p class="sub">Decide who on your team can view and manage this agent.</p>
+            <select class="select-std" id="accessSelect">
+              <option value="all">Allow all team members</option>
+              <option value="restrict">Restrict to specific users…</option>
+            </select>
+          </div>
+          <button class="btn btn-green big" onclick="deploy()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+            Deploy agent
+          </button>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM ACTION BAR -->
+      <div class="actionbar">
+        <button class="btn btn-ghost" id="barBack" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <span id="barBackLabel">Back</span>
+        </button>
+        <button class="btn" id="barNext" onclick="goNext()">
+          <span id="barNextLabel">Continue</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- generating overlay -->
+<div class="gen-overlay" id="genOverlay">
+  <div class="gen-card">
+    <div class="gen-ring"></div>
+    <b>Building your agent</b>
+    <span id="genStatus">Reading your description…</span>
+  </div>
+</div>
+
+<!-- success modal -->
+<div class="modal-bg" id="successModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="burst" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>
+    <h2 id="successTitle">Agent deployed!</h2>
+    <p id="successSub">Your agent is live. Share the link or drop the embed code on your site.</p>
+    <div class="copy-label">Share link</div>
+    <div class="copy-row">
+      <div class="copy-field" id="shareLink">https://agents.mavriq.app/a/my-sales-agent</div>
+      <button class="btn-copy" onclick="copyText('shareLink', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Copy</button>
+    </div>
+    <div class="copy-label">Embed code</div>
+    <div class="copy-row">
+      <div class="copy-field" id="embedCode">&lt;script src="https://agents.mavriq.app/embed.js" data-agent="my-sales-agent"&gt;&lt;/script&gt;</div>
+      <button class="btn-copy" onclick="copyText('embedCode', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Copy</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-link" onclick="closeModal()">Keep editing</button>
+      <button class="btn-done" onclick="goHome()">Go to My Agents</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const TEMPLATES = {
+  sales: {
+    title:"Sales Agent", typeLabel:"Sales workflow", name:"My Sales Agent",
+    trigger:"a new lead sends a message",
+    workflow:[
+      {kind:"trigger", text:"A new lead sends a message"},
+      {kind:"step", text:"Ask for their budget, timeline, and property type"},
+      {kind:"rule", text:"If the lead is qualified, continue — otherwise, save them for follow-up"},
+      {kind:"step", text:"Schedule a viewing within 24 hours"},
+      {kind:"step", text:"Send a WhatsApp confirmation with the details"}
+    ],
+    prompt:"Qualify leads by asking budget, timeline, and property type. If the lead is qualified, schedule a viewing within 24 hours. Send a WhatsApp confirmation. Use a friendly but professional tone.",
+    convo:[
+      {who:"user", text:"I'm looking for a 2BHK apartment in District 2, budget under $2000."},
+      {who:"agent", text:"Great — District 2 has some lovely 2BHK options in that range. Do you have a preferred move-in date? And would you like me to set up a virtual tour this week?"},
+      {who:"user", text:"Move-in next month works. A tour on Thursday would be ideal."},
+      {who:"agent", text:"Perfect, I've pencilled in Thursday. I'll send a WhatsApp confirmation with the address and timing shortly. Could I get the best number to reach you on?"}
+    ]
+  },
+  hiring: {
+    title:"Hiring Agent", typeLabel:"Hiring workflow", name:"My Hiring Agent",
+    trigger:"a candidate applies",
+    workflow:[
+      {kind:"trigger", text:"A candidate applies or sends their resume"},
+      {kind:"step", text:"Screen the resume against the role's must-have skills"},
+      {kind:"rule", text:"If they meet the bar, move them forward — otherwise send a kind rejection"},
+      {kind:"step", text:"Offer interview slots and confirm a time"},
+      {kind:"step", text:"Send the calendar invite and a prep checklist"}
+    ],
+    prompt:"Screen applicants against the role's required skills and years of experience. If they pass, offer three interview slots and confirm one. Send a calendar invite with a short prep note. Keep a warm, encouraging tone and reply to everyone, including rejections.",
+    convo:[
+      {who:"user", text:"Hi, I'm applying for the Frontend Engineer role. 4 years with React and TypeScript."},
+      {who:"agent", text:"Thanks for applying! Your React and TypeScript experience lines up well with what we need. Are you available for a 30-minute first interview this week — Wednesday 11am or Thursday 3pm?"},
+      {who:"user", text:"Thursday 3pm works."},
+      {who:"agent", text:"Booked for Thursday 3pm. I'll send a calendar invite and a quick prep note on what to expect. Looking forward to it!"}
+    ]
+  },
+  support: {
+    title:"Customer Support Agent", typeLabel:"Support workflow", name:"My Support Agent",
+    trigger:"a customer asks a question",
+    workflow:[
+      {kind:"trigger", text:"A customer sends a question or complaint"},
+      {kind:"step", text:"Answer common questions from the help knowledge base"},
+      {kind:"rule", text:"If it's complex or the customer is upset, escalate to a human"},
+      {kind:"step", text:"Create a support ticket and share the reference number"},
+      {kind:"step", text:"Ask for a quick rating once the issue is resolved"}
+    ],
+    prompt:"Answer FAQs using the help centre. If the question is complex or the customer seems frustrated, create a ticket and escalate to a human agent with a summary. Always share the ticket number and ask for a 1–5 rating after resolving. Tone: calm, clear, and reassuring.",
+    convo:[
+      {who:"user", text:"My order #4821 hasn't arrived and it's been 9 days."},
+      {who:"agent", text:"I'm sorry for the wait on order #4821 — that's longer than it should take. I've opened ticket #SR-1190 and flagged it to our delivery team for priority follow-up. You'll get an update within 2 hours. Is this the best email to reach you on?"},
+      {who:"user", text:"Yes, that's fine. Thank you."},
+      {who:"agent", text:"You're welcome. Once this is sorted, I'll check back — and if you have a moment, a quick 1–5 rating helps us improve. Hang tight!"}
+    ]
+  },
+  scratch: {
+    title:"Custom Agent", typeLabel:"Custom workflow", name:"My Agent",
+    trigger:"someone messages",
+    workflow:[
+      {kind:"trigger", text:"Someone sends a message"},
+      {kind:"step", text:"Describe the first thing your agent should do…"}
+    ],
+    prompt:"",
+    convo:[
+      {who:"user", text:"Hi, can you help me?"},
+      {who:"agent", text:"Of course — happy to help! Tell me a little about what you're looking for and I'll take it from there."}
+    ]
+  }
+};
+
+const ORDER = ["workflow","prompt","test","deploy"];
+let state = { template:"sales", current:"workflow", workflow:[], customConvo:null };
+
+/* ---------------- home: generate ---------------- */
+function onGenInput(){
+  const v = document.getElementById('genPrompt').value.trim();
+  document.getElementById('genBtn').disabled = v.length < 8;
+}
+function useExample(btn){
+  const map = {
+    "Qualify real-estate leads and book viewings":"Reply to property enquiries on WhatsApp, ask for budget, area and timeline, and book a viewing within 24 hours for qualified buyers. Friendly, professional tone.",
+    "Screen job applicants and schedule interviews":"Screen incoming applicants for a Frontend Engineer role against React and TypeScript experience, then offer interview slots and confirm a time.",
+    "Answer customer FAQs and raise tickets":"Answer customer FAQs from our help centre, raise a support ticket for anything complex, and ask for a rating after resolving the issue."
+  };
+  const ta = document.getElementById('genPrompt');
+  ta.value = map[btn.textContent.trim()] || btn.textContent.trim();
+  onGenInput(); ta.focus();
+}
+
+function buildWorkflowFromText(text){
+  const t = text.toLowerCase();
+  let cat = "scratch";
+  if(/hir|resume|cv|candidate|interview|recruit|offer|applic/.test(t)) cat="hiring";
+  else if(/support|ticket|faq|complaint|refund|help ?(centre|center)|issue/.test(t)) cat="support";
+  else if(/lead|sale|sell|deal|qualif|propert|viewing|client|demo|book/.test(t)) cat="sales";
+
+  // split the description into clauses
+  const clauses = text
+    .split(/[.\n]|,\s*(?:then|and then|and|then)\s+/i)
+    .map(s=>s.trim().replace(/\s+/g," "))
+    .filter(s=>s.length>4)
+    .slice(0,6);
+
+  const wf = [{kind:"trigger", text: capital(triggerPhrase(cat))}];
+  clauses.forEach(c=>{
+    const isRule = /^(if|when|only|always|never|don'?t|unless|make sure|ensure)\b/i.test(c) || /qualif/i.test(c);
+    wf.push({kind: isRule ? "rule" : "step", text: capital(c)});
+  });
+  if(wf.length < 3) return TEMPLATES[cat].workflow.map(b=>({...b}));
+  return wf;
+}
+function triggerPhrase(cat){
+  return ({sales:"a new lead sends a message", hiring:"a candidate applies",
+    support:"a customer asks a question", scratch:"someone sends a message"})[cat];
+}
+function capital(s){ s=s.trim(); return s.charAt(0).toUpperCase()+s.slice(1); }
+
+function generateAgent(){
+  const text = document.getElementById('genPrompt').value.trim();
+  if(text.length < 8) return;
+  const overlay = document.getElementById('genOverlay');
+  const status = document.getElementById('genStatus');
+  overlay.classList.add('show');
+  const stages = ["Reading your description…","Mapping the workflow…","Drafting the prompt…","Almost ready…"];
+  let i=0; status.textContent = stages[0];
+  const iv = setInterval(()=>{ i++; if(stages[i]) status.textContent = stages[i]; }, 480);
+
+  // derive a category + workflow from the free text
+  const t = text.toLowerCase();
+  let cat="scratch";
+  if(/hir|resume|cv|candidate|interview|recruit|applic/.test(t)) cat="hiring";
+  else if(/support|ticket|faq|complaint|refund|issue/.test(t)) cat="support";
+  else if(/lead|sale|sell|qualif|propert|viewing|client|demo|book/.test(t)) cat="sales";
+
+  setTimeout(()=>{
+    clearInterval(iv);
+    overlay.classList.remove('show');
+    state.template = cat;
+    state.workflow = buildWorkflowFromText(text);
+    state.customConvo = TEMPLATES[cat].convo;       // reuse a fitting sample chat
+    enterBuilder(cat, { fromGenerate:true, prompt:text });
+  }, 2000);
+}
+
+/* ---------------- enter builder ---------------- */
+function useTemplate(key){
+  state.template = key;
+  state.workflow = TEMPLATES[key].workflow.map(b=>({...b}));
+  state.customConvo = null;
+  enterBuilder(key, { fromGenerate:false });
+}
+
+function enterBuilder(key, opts){
+  const tpl = TEMPLATES[key];
+  document.getElementById('railTitle').textContent = tpl.title;
+  document.getElementById('agentName').value = tpl.name;
+  document.getElementById('promptText').value = opts.fromGenerate ? opts.prompt : tpl.prompt;
+  document.getElementById('tagType').textContent = tpl.typeLabel + " · Draft";
+  syncName();
+  renderWorkflow();
+  state.current = "workflow";
+  show('builder');
+  setStep("workflow");
+  document.querySelector('.panel-scroll').scrollTop = 0;
+}
+
+function show(which){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+which).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){ closeModal(); show('home'); }
+
+/* ---------------- stepper ---------------- */
+function setStep(step){
+  state.current = step;
+  const idx = ORDER.indexOf(step);
+
+  // views
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelector('.view[data-view="'+step+'"]').classList.add('active');
+  document.querySelector('.panel-scroll').scrollTop = 0;
+
+  // step nodes
+  document.querySelectorAll('.step').forEach(li=>{
+    const s = li.dataset.step; const i = ORDER.indexOf(s);
+    li.classList.remove('done','active','upcoming','clickable');
+    const node = li.querySelector('.node');
+    if(i < idx){ li.classList.add('done','clickable'); node.innerHTML = checkSVG(); }
+    else if(i === idx){ li.classList.add('active'); node.textContent = i+1; }
+    else { li.classList.add('upcoming'); node.textContent = i+1; }
+  });
+
+  // bottom bar wiring
+  const next = document.getElementById('barNext');
+  const nextLabel = document.getElementById('barNextLabel');
+  const backLabel = document.getElementById('barBackLabel');
+  next.className = "btn btn-blue";
+  if(step==="workflow"){ backLabel.textContent="Back"; nextLabel.textContent="Continue to prompt"; }
+  if(step==="prompt"){ backLabel.textContent="Back"; nextLabel.textContent="Test agent"; }
+  if(step==="test"){ backLabel.textContent="Edit prompt"; nextLabel.textContent="Deploy agent"; next.className="btn btn-green"; renderChat(); }
+  if(step==="deploy"){ backLabel.textContent="Back"; nextLabel.textContent="Deploy agent"; next.className="btn btn-green"; }
+
+  if(step==="test"){ document.getElementById('chatName').textContent = document.getElementById('agentName').value || "Your agent"; }
+}
+function checkSVG(){ return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>'; }
+
+// allow clicking completed steps
+document.getElementById('steps').addEventListener('click', e=>{
+  const li = e.target.closest('.step'); if(!li) return;
+  if(li.classList.contains('done')||li.classList.contains('active')) setStep(li.dataset.step);
+});
+
+function goNext(){
+  const i = ORDER.indexOf(state.current);
+  if(state.current==="deploy"){ deploy(); return; }
+  setStep(ORDER[i+1]);
+}
+function goBack(){
+  const i = ORDER.indexOf(state.current);
+  if(i===0){ show('home'); return; }
+  setStep(ORDER[i-1]);
+}
+
+/* ---------------- workflow builder ---------------- */
+function renderWorkflow(){
+  const list = document.getElementById('wfList');
+  list.innerHTML = "";
+  state.workflow.forEach((b, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'wf-block'; row.dataset.kind = b.kind;
+    const isTrigger = b.kind === 'trigger';
+    const label = b.kind==='trigger' ? 'TRIGGER' : (b.kind==='rule' ? 'RULE' : 'STEP'+(stepNumber(idx)));
+    row.innerHTML = `
+      <div class="wf-marker">${isTrigger ? triggerIcon() : (b.kind==='rule'? ruleIcon() : (stepNumber(idx))) }</div>
+      <div class="wf-card">
+        <button class="wf-kind" title="${isTrigger?'Trigger — when the agent starts':'Tap to switch between a Step and a Rule'}" ${isTrigger?'disabled':''} onclick="toggleKind(${idx})">${isTrigger?'TRIGGER':(b.kind==='rule'?'RULE':'STEP')}</button>
+        <input class="wf-input" value="${escapeHtml(b.text)}" placeholder="${isTrigger?'When should your agent start?':'What should the agent do?'}" oninput="editBlock(${idx}, this.value)">
+        <div class="wf-actions">
+          <button class="icon-btn" title="Move up" onclick="moveBlock(${idx},-1)" ${idx<=1?'disabled':''}>${arrowUp()}</button>
+          <button class="icon-btn" title="Move down" onclick="moveBlock(${idx},1)" ${idx===0||idx===state.workflow.length-1?'disabled':''}>${arrowDown()}</button>
+          <button class="icon-btn" title="Remove" onclick="removeBlock(${idx})" ${isTrigger?'disabled':''}>${trash()}</button>
+        </div>
+      </div>`;
+    list.appendChild(row);
+  });
+  const stepCount = state.workflow.filter(b=>b.kind!=='trigger').length;
+  document.getElementById('wfCount').textContent = stepCount + (stepCount===1?' step':' steps');
+  const trig = state.workflow.find(b=>b.kind==='trigger');
+  document.getElementById('wfTrigger').textContent = (trig?trig.text:'').toLowerCase() || 'a message arrives';
+}
+function stepNumber(idx){ // numbering among non-trigger blocks
+  let n=0; for(let i=0;i<=idx;i++){ if(state.workflow[i].kind!=='trigger') n++; }
+  return state.workflow[idx].kind==='trigger' ? '' : n;
+}
+function editBlock(i,v){ state.workflow[i].text = v;
+  if(state.workflow[i].kind==='trigger'){ document.getElementById('wfTrigger').textContent = v.toLowerCase()||'a message arrives'; } }
+function toggleKind(i){ state.workflow[i].kind = state.workflow[i].kind==='rule' ? 'step' : 'rule'; renderWorkflow(); }
+function moveBlock(i,dir){ const j=i+dir; if(j<1||j>=state.workflow.length) return;
+  [state.workflow[i],state.workflow[j]]=[state.workflow[j],state.workflow[i]]; renderWorkflow(); }
+function removeBlock(i){ if(state.workflow[i].kind==='trigger') return; state.workflow.splice(i,1); renderWorkflow(); }
+function addBlock(){ state.workflow.push({kind:'step', text:''}); renderWorkflow();
+  const inputs = document.querySelectorAll('#wfList .wf-input'); inputs[inputs.length-1].focus(); }
+
+function escapeHtml(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function triggerIcon(){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>'; }
+function ruleIcon(){ return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12a3 3 0 003 3h6M6 9h6"/><circle cx="18" cy="18" r="2"/></svg>'; }
+function arrowUp(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'; }
+function arrowDown(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'; }
+function trash(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M7 7l1 13h8l1-13"/></svg>'; }
+
+/* ---------------- name sync ---------------- */
+function syncName(){
+  const v = document.getElementById('agentName').value || "Your agent";
+  document.getElementById('tagName').textContent = v;
+  document.getElementById('chatName').textContent = v;
+}
+
+/* ---------------- test chat ---------------- */
+function renderChat(){
+  const body = document.getElementById('chatBody');
+  body.innerHTML = "";
+  const convo = state.customConvo || TEMPLATES[state.template].convo;
+  let delay = 200;
+  convo.forEach((m, i)=>{
+    setTimeout(()=>{
+      if(m.who==='agent'){
+        const t = document.createElement('div'); t.className='typing'; t.innerHTML='<i></i><i></i><i></i>';
+        body.appendChild(t); body.scrollTop = body.scrollHeight;
+        setTimeout(()=>{ t.remove(); appendMsg(body, m); }, 650);
+      } else { appendMsg(body, m); }
+    }, delay);
+    delay += m.who==='agent' ? 1100 : 600;
+  });
+}
+function appendMsg(body, m){
+  const el = document.createElement('div');
+  el.className = 'msg '+m.who;
+  el.innerHTML = (m.who==='agent' ? '<div class="who">'+(document.getElementById('agentName').value||'Agent')+'</div>' : '') + escapeHtml(m.text);
+  body.appendChild(el); body.scrollTop = body.scrollHeight;
+}
+function runTest(){ renderChat(); }
+
+/* ---------------- deploy ---------------- */
+document.getElementById('channels').addEventListener('click', e=>{
+  const ch = e.target.closest('.channel'); if(!ch) return;
+  e.preventDefault();
+  const on = ch.classList.toggle('on');
+  const tg = ch.querySelector('.toggle'); tg.classList.toggle('on', on); tg.setAttribute('aria-checked', on);
+});
+function deploy(){
+  const name = document.getElementById('agentName').value || "My Agent";
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-agent';
+  // mark all steps done
+  document.querySelectorAll('.step').forEach(li=>{
+    li.classList.remove('active','upcoming'); li.classList.add('done','clickable');
+    li.querySelector('.node').innerHTML = checkSVG();
+  });
+  document.getElementById('tagType').textContent = TEMPLATES[state.template].typeLabel + " · Live";
+  document.getElementById('shareLink').textContent = "https://agents.mavriq.app/a/"+slug;
+  document.getElementById('embedCode').textContent = '<script src="https://agents.mavriq.app/embed.js" data-agent="'+slug+'"><\/script>';
+  document.getElementById('successSub').textContent = name+" is live. Share the link or drop the embed code on your site.";
+  document.getElementById('successModal').classList.add('show');
+}
+function closeModal(){ document.getElementById('successModal').classList.remove('show'); }
+function copyText(id, btn){
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard?.writeText(txt).catch(()=>{});
+  const orig = btn.innerHTML;
+  btn.classList.add('copied');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Copied';
+  setTimeout(()=>{ btn.classList.remove('copied'); btn.innerHTML = orig; }, 1600);
+}
+</script>
+</body>
+</html>
